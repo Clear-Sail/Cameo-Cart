@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cameo Cart — clean control page</title>
+<style>
+body{font:14px/1.6 ui-sans-serif,system-ui,sans-serif;max-width:900px;margin:26px auto;padding:0 16px;background:#F5EEDF;color:#1E241D}
+h1{font:800 24px/1.2 ui-serif,Georgia,serif}.pass{color:#1F8A4C;font-weight:800}.fail{color:#C22F2F;font-weight:800}
+.stage{border:2px dashed #CBBE9C;padding:16px;margin:20px 0;background:#FFFCF4;border-radius:12px}
+.btn{padding:10px 18px;border:1px solid #155C4C;border-radius:8px;background:#fff;color:#155C4C;font-size:14px}
+pre{white-space:pre-wrap;font-size:12px}
+</style>
+</head>
+<body>
+<h1>Cameo Cart — clean control page</h1>
+<p>An honest synthetic product page. A good detector set reports <strong>no observed or history-backed findings</strong> here. Nothing here is a real shop.</p>
+<div id="results"><strong>Running…</strong></div>
+<div class="stage">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Plain Kettle 1.5 L",
+    "offers":{"@type":"Offer","price":"1299","priceCurrency":"INR"},"aggregateRating":{"@type":"AggregateRating","ratingValue":"4.2","reviewCount":"860"}}</script>
+  <h1 id="productTitle">Plain Kettle 1.5 L</h1>
+  <div style="font-size:26px;font-weight:800">₹1,299</div>
+  <div>₹866 per litre</div>
+  <div id="availability">In stock</div>
+  <div id="deliveryBlock_feature_div">Free delivery. Arrives Thursday.</div>
+  <div>10 days return policy · 1 year manufacturer warranty · Pay on delivery available</div>
+  <div>Rating breakdown: 5 star 52% · 4 star 28% · 3 star 11% · 2 star 4% · 1 star 5%</div>
+  <div id="cm-cr-dp-review-list">
+    <p>Reviewed in India on 2 March 2026 — boils fast</p><p>Reviewed in India on 20 February 2026 — fine</p>
+    <p>Reviewed in India on 3 January 2026 — lid is stiff</p>
+  </div>
+  <div id="sims-fbt"><h2>Frequently bought together</h2><ul>
+    <li><a href="#k"><img alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" width="60" height="60"></a><label><input type="checkbox" checked><i></i><span></span></label><a href="#k">This item: Plain Kettle 1.5 L</a> <span>₹1,299</span></li>
+    <li><a href="#g"><img alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" width="60" height="60"></a><label><input type="checkbox" checked><i></i><span></span></label><a href="#g">Kettle Lid Guard and Protector add-on, 1 year warranty</a> <span>₹199</span></li>
+  </ul><div>Total price: ₹1,498</div><button class="btn">Add both to Cart</button></div>
+  <div id="attachSiAddCoverage"><input type="checkbox" id="w"><label for="w">Add 2-year protection plan for ₹199</label></div>
+  <div><button class="btn">Add to cart</button> <button class="btn">No thanks</button></div>
+  <div id="cookie-banner" style="position:fixed;left:0;right:0;bottom:0;height:90px;background:#1E241D;color:#fff;padding:12px 20px">
+    We use cookies for site functions. <button class="btn">Accept</button> <button class="btn">Reject</button>
+  </div>
+</div>
+<script src="../retailers.js"></script>
+<script src="../detectors.js"></script>
+<script>
+(function(){
+  var r=CameoDetectors.runAll({},{kind:"product",live:{}}), flags=r.findings.filter(function(f){ return f.id!=="HR-03"&&(f.tier==="observed"||f.tier==="history-backed"); });
+  window.CAMEO_CLEAN={flags:flags,all:r.findings,facts:r.facts};
+  document.getElementById("results").innerHTML="<h2 id='score' class='"+(flags.length?"fail":"pass")+"'>"+flags.length+" observed / history-backed findings (expected 0) · "+
+    (r.findings.length-flags.length)+" weaker heuristic note(s)</h2><pre>"+JSON.stringify(r.findings,null,2).replace(/[<>&]/g,function(c){return{"<":"&lt;",">":"&gt;","&":"&amp;"}[c];})+"</pre>";
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cameo Cart — detector self-test</title>
+<style>
+body{font:14px/1.6 ui-sans-serif,system-ui,sans-serif;max-width:900px;margin:26px auto;padding:0 16px 340px;background:#F5EEDF;color:#1E241D}
+h1{font:800 24px/1.2 ui-serif,Georgia,serif;margin-bottom:4px}
+.sub{color:#6B7360;margin-bottom:18px}
+.pass{color:#1F8A4C;font-weight:800}.fail{color:#C22F2F;font-weight:800}
+table{width:100%;border-collapse:collapse;margin:14px 0;background:#FFFCF4;border:1px solid #E0D4B8;border-radius:10px;overflow:hidden}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid #E0D4B8;font-size:12.5px;vertical-align:top}
+th{background:#F0E7D2;font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;color:#6B7360}
+.stage{border:2px dashed #CBBE9C;padding:16px;margin:20px 0;background:#FFFCF4;border-radius:12px}
+.big{padding:14px 30px;font-size:16px;background:#D9481C;color:#fff;border:none;border-radius:8px}
+.tiny{padding:2px 4px;font-size:10px;background:none;border:none;color:#6B7360}
+.promo{position:fixed;top:12px;right:12px;width:430px;height:300px;background:#fff;border:2px solid #D9481C;border-radius:12px;padding:14px;z-index:50;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+#cookie-banner{position:fixed;left:0;right:0;bottom:0;height:120px;background:#1E241D;color:#fff;padding:12px 20px;z-index:40}
+#cookie-banner button{padding:10px 22px;background:#1F8A4C;color:#fff;border:none;border-radius:6px}
+#cookie-banner .lnk{background:none;padding:2px;font-size:11px;color:#bbb}
+.claimed-bar{width:200px;height:6px;background:#eee;border-radius:4px;overflow:hidden}
+.claimed-bar .fill{height:100%;width:60%;background:#D9481C;animation:grow 2s infinite}
+@keyframes grow{from{width:10%}to{width:70%}}
+pre{white-space:pre-wrap;font-size:12px}
+</style>
+</head>
+<body>
+<h1>Cameo Cart — detector self-test</h1>
+<p class="sub">A synthetic page containing every listed pattern. Nothing here is a real shop. Open it in Firefox or any modern browser.</p>
+<div id="results"><strong>Running…</strong></div>
+
+<header><a href="#">Sign in</a></header>
+
+<div class="stage">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Test Widget Shampoo — 500 ml (Pack of 2)",
+    "offers":{"@type":"Offer","price":"299.00","priceCurrency":"INR"},"aggregateRating":{"@type":"AggregateRating","ratingValue":"4.6","reviewCount":"120"}}</script>
+  <h1 id="productTitle">Test Widget Shampoo — 500 ml (Pack of 2)</h1>
+  <div><span class="badge">Best Seller</span> <span>Test Widget</span></div>
+  <div id="corePriceDisplay_desktop_feature_div">
+    <span class="a-price" style="font-size:28px;font-weight:800"><span>₹299.00</span></span>
+    <span class="savingsPercentage">-50%</span>
+    <span class="basisPrice">M.R.P.: <span style="text-decoration:line-through">₹1,499.00</span></span>
+  </div>
+  <div id="twister"><button aria-checked="true">1 L — ₹449</button> <button aria-checked="false">500 ml — ₹299</button></div>
+  <div id="availability">Only 2 left in stock - order soon.</div>
+  <div id="deliveryBlock_feature_div">FREE delivery on orders over ₹499. Add ₹250.00 more to qualify.</div>
+  <div>Platform fee ₹9 per order. Taxes calculated at checkout.</div>
+  <div>Bank Offer: 10% instant discount on selected cards, max discount ₹150. T&amp;C apply.</div>
+  <div>Login to see the best price on this item.</div>
+  <div id="deal_expiry_timer">Ends in 05:00:00</div>
+  <div>Limited time deal · 23 people are viewing this right now</div>
+  <div><div class="claimed-bar"><div class="fill"></div></div><span>62% claimed</span></div>
+  <div id="attachSiAddCoverage">
+    <input type="checkbox" id="warr1" checked>
+    <label for="warr1">Add 2-year warranty protection plan for ₹199</label>
+  </div>
+  <div role="switch" aria-checked="false" class="toggle off"><input type="checkbox" id="gw" checked style="opacity:0;width:1px;height:1px"><label for="gw">Gift wrap this order</label></div>
+  <div id="sns-base-price">
+    <input type="checkbox" id="sns1" checked>
+    <label for="sns1">Subscribe &amp; Save — selected as default, 5% off</label>
+  </div>
+  <p>Save 15% off your first order with Subscribe &amp; Save.</p>
+  <div id="prime_feature_div">Try Prime free trial — join now for fast delivery.</div>
+  <div class="club">Start your 30-day free trial of Widget Club. Cancel anytime.</div>
+  <div class="club" id="trialBill">—</div>
+  <div>To cancel, please call our customer care line between 9 and 5.</div>
+  <div style="font-size:9px;color:#999">1 year warranty. A 15% restocking fee applies.</div>
+  <div>
+    <h3>Frequently bought together</h3>
+    <span>₹299.00</span> + <span>₹199.00</span>
+    <div>Total price: ₹549.00 — save with the bundle</div>
+  </div>
+  <div data-component-type="s-search-result" data-asin="B000TEST01"><span class="s-sponsored-label-text">Sponsored</span> Test Result One</div>
+  <div data-component-type="s-search-result" data-asin="B000TEST02"><span class="s-sponsored-label-text">Sponsored</span> Test Result Two</div>
+  <div data-component-type="s-search-result" data-asin="B000TEST03">Organic Result Three <span style="font-size:8px;color:#ddd">Ad</span></div>
+  <div id="cm-cr-dp-review-list">
+    <p>Vine Customer Review of Free Product</p>
+    <p>Reviewed in India on 12 March 2026 — great</p><p>Reviewed in India on 12 March 2026 — great</p>
+    <p>Reviewed in India on 12 March 2026 — loved it</p><p>Reviewed in India on 12 March 2026 — five stars</p>
+    <p>Reviewed in India on 12 March 2026 — superb</p><p>Reviewed in India on 12 March 2026 — nice</p>
+    <p>Reviewed in India on 2 February 2026 — ok</p><p>Reviewed in India on 20 January 2026 — fine</p>
+    <p>Reviewed in India on 5 January 2026 — meh</p><p>Reviewed in India on 1 December 2025 — good</p>
+  </div>
+  <form>
+    <p><input type="checkbox" id="nl" checked><label for="nl">Uncheck this box if you do not want to not receive offers by email</label></p>
+    <p>By clicking Continue you agree to join Widget Plus membership, renewed monthly.</p>
+    <button type="button">Continue</button>
+  </form>
+  <p>Warning: your device is infected. Scan now.</p>
+  <div class="ad-slot"><a href="https://ads.example.net/x">Download Now</a></div>
+
+  <h3>Basket section (checked by the basket runner)</h3>
+  <div class="sc-list-item" data-asin="B000TEST01">Test Widget Shampoo ₹299</div>
+  <div class="sc-list-item" data-asin="B0SNEAK001">Widget Protection Plan ₹199</div>
+  <div>Handling fee ₹49</div>
+</div>
+
+<div role="dialog" class="a-popover-modal promo">
+  <a href="https://example.com/signup" aria-label="Close" style="float:right">×</a>
+  <p>Join Prime today — start your free trial and get free delivery.</p>
+  <button class="big">Accept and continue</button>
+  <button class="tiny">No thanks, I don't want to save money</button>
+</div>
+<div id="cookie-banner">
+  <p>We use cookies to personalise ads and measure traffic.</p>
+  <label><input type="checkbox" checked> Marketing cookies</label>
+  <button>Accept all</button> <button class="lnk">Cookie settings</button>
+</div>
+
+<script src="../retailers.js"></script>
+<script src="../detectors.js"></script>
+<script src="fixture.js"></script>
+</body>
+</html>
