@@ -1,0 +1,97 @@
+{
+  "manifest_version": 3,
+  "name": "Cameo Cart",
+  "version": "3.8.0",
+  "description": "Compares retailer, Google, DuckDuckGo and nearby store prices, checks price history and flags deceptive design with evidence.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "cameo-cart@cameocart.local",
+      "strict_min_version": "128.0"
+    }
+  },
+  "permissions": [
+    "storage",
+    "tabs",
+    "scripting",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "*://*.amazon.com/*",
+    "*://*.amazon.co.uk/*",
+    "*://*.amazon.de/*",
+    "*://*.amazon.fr/*",
+    "*://*.amazon.it/*",
+    "*://*.amazon.es/*",
+    "*://*.amazon.in/*",
+    "*://*.flipkart.com/*",
+    "*://*.reliancedigital.in/*",
+    "*://*.croma.com/*",
+    "*://*.vijaysales.com/*",
+    "*://www.google.com/*",
+    "*://html.duckduckgo.com/*",
+    "*://duckduckgo.com/*",
+    "*://*.pricehistory.app/*",
+    "*://*.pricebefore.com/*",
+    "*://*.buyhatke.com/*",
+    "*://*.smartprix.com/*",
+    "*://*.camelcamelcamel.com/*",
+    "*://*.pricespy.co.uk/*"
+  ],
+  "background": {
+    "scripts": [
+      "code-reader.js",
+      "background.js"
+    ]
+  },
+  "action": {
+    "default_title": "Cameo Cart — open console",
+    "default_icon": {
+      "48": "icons/icon.svg",
+      "96": "icons/icon.svg"
+    }
+  },
+  "sidebar_action": {
+    "default_title": "Cameo Cart",
+    "default_panel": "sidebar.html",
+    "default_icon": {
+      "48": "icons/icon.svg",
+      "96": "icons/icon.svg"
+    },
+    "open_at_install": true
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.amazon.com/*",
+        "*://*.amazon.co.uk/*",
+        "*://*.amazon.de/*",
+        "*://*.amazon.fr/*",
+        "*://*.amazon.it/*",
+        "*://*.amazon.es/*",
+        "*://*.amazon.in/*",
+        "*://*.flipkart.com/*",
+        "*://*.reliancedigital.in/*",
+        "*://*.croma.com/*",
+        "*://*.vijaysales.com/*"
+      ],
+      "js": [
+        "retailers.js",
+        "code-reader.js",
+        "detectors.js",
+        "content.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "icons": {
+    "48": "icons/icon.svg",
+    "96": "icons/icon.svg"
+  },
+  "optional_permissions": [
+    "geolocation"
+  ],
+  "optional_host_permissions": [
+    "<all_urls>"
+  ]
+}

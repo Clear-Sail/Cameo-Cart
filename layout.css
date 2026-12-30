@@ -1,0 +1,28 @@
+/* Cameo Cart — layout.css. Colours of the "cream and green" layout. Without data-layout="cream" on <html>,
+   none of these rules apply and the blue layout in sidebar.html is used as it is. */
+html[data-layout="cream"]{
+  --bg:#F5EEDF;--sf:#FFFCF4;--sf2:#F0E7D2;--ink:#1E241D;--mu:#6B7360;
+  --ln:#E0D4B8;--ln2:#CBBE9C;--gr:#0E3E33;--gr2:#155C4C;--teal:#0E7C74;
+  --vm:#D9481C;--am:#B97E0C;--bl:#2456E6;--ok:#1F8A4C;--bad:#C22F2F;
+  --obs:#1F8A4C;--hist:#2456E6;--heur:#B97E0C;
+}
+html[data-layout="cream"][data-theme="ink"]{
+  --bg:#0E1512;--sf:#151F1A;--sf2:#1B2721;--ink:#EFE7D4;--mu:#98A28D;
+  --ln:#28352D;--ln2:#3A4C40;--gr:#0E3E33;--gr2:#1E7A64;--teal:#35B5AA;
+  --vm:#FF7A4D;--am:#F5B93E;--bl:#7D9BFF;--ok:#4CC57E;--bad:#F0655A;
+  --obs:#4CC57E;--hist:#7D9BFF;--heur:#F5B93E;
+}
+html[data-layout="cream"] input:focus{box-shadow:0 0 0 3px rgba(21,92,76,.16)}
+html[data-layout="cream"] button.pri{background:linear-gradient(135deg,#0E3E33,#155C4C);border-color:#0E3E33;color:#F4ECD9}
+html[data-layout="cream"] button.pri:hover{background:linear-gradient(135deg,#155C4C,#1E7A64)}
+html[data-layout="cream"][data-theme="paper"] .chip.sel{background:rgba(21,92,76,.12)}
+html[data-layout="cream"] #toast{background:linear-gradient(135deg,#0E3E33,#155C4C);color:#F4ECD9}
+html[data-layout="cream"] .product-thumb{background:var(--sf2)}
+html[data-layout="cream"] .hl.best{background:rgba(31,138,76,.13)}
+
+/* the switch: a swatch, half blue layout, half cream and green */
+.ib,.lg{flex:none}
+#layoutBtn i{display:block;width:16px;height:16px;border-radius:5px;border:1px solid currentColor;
+  background:linear-gradient(135deg,#087D9B 50%,#F5EEDF 50%)}
+html[data-layout="cream"] #layoutBtn i{background:linear-gradient(135deg,#155C4C 50%,#EDFBFF 50%)}
+@media (max-width:290px){.bar{gap:6px;padding:0 9px}.brand{gap:6px}.lg{height:30px}}

@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="en" data-theme="paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cameo Cart</title>
+<style>
+:root{
+  --bg:#F1FAFC;--sf:#FFFFFF;--sf2:#E5F4F8;--ink:#123547;--mu:#587383;
+  --ln:#C8E4EA;--ln2:#A8D3DE;--gr:#075477;--gr2:#087D9B;--teal:#18AFC0;
+  --vm:#25B8CC;--am:#B97E0C;--bl:#177FA6;--ok:#168A9C;--bad:#C22F2F;
+  --obs:#168A9C;--hist:#177FA6;--heur:#B97E0C;
+  --sh:0 1px 2px rgba(30,36,29,.05),0 8px 22px rgba(30,36,29,.07);
+}
+html[data-theme="ink"]{
+  --bg:#071923;--sf:#102936;--sf2:#183848;--ink:#EAF8FA;--mu:#A5C3CC;
+  --ln:#24404C;--ln2:#326071;--gr:#075477;--gr2:#20A9BB;--teal:#47CBD0;
+  --vm:#51CFDB;--am:#F5B93E;--bl:#7D9BFF;--ok:#42BAC5;--bad:#F0655A;
+  --obs:#42BAC5;--hist:#7D9BFF;--heur:#F5B93E;
+  --sh:0 1px 2px rgba(0,0,0,.35),0 10px 26px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font:14px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color:var(--ink);
+  background:
+    radial-gradient(520px 300px at 100% -8%,rgba(217,72,28,.10),transparent 62%),
+    radial-gradient(460px 280px at -10% 4%,rgba(14,124,116,.12),transparent 60%),
+    var(--bg);
+  overflow-y:auto;
+}
+body::-webkit-scrollbar{width:11px}
+body::-webkit-scrollbar-track{background:var(--sf2)}
+body::-webkit-scrollbar-thumb{background:var(--gr2);border-radius:9px;border:3px solid var(--sf2)}
+body::-webkit-scrollbar-thumb:hover{background:var(--vm)}
+*{scrollbar-width:thin;scrollbar-color:var(--gr2) var(--sf2)}
+.hidden{display:none!important}
+
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:9px;
+  height:60px;padding:0 13px;background:var(--lgb);color:var(--lg1);
+  border-bottom:1px solid var(--ln)}
+:root{--lg1:#00426D;--lg2:#01A0C0;--lgb:#EDFBFF}html[data-theme="ink"]{--lg1:#EAF7FD;--lg2:#35C3E0;--lgb:#06263B}
+.lg{height:40px;flex:none}.lw{width:160px;height:30px;min-width:0;flex:0 1 auto}
+.brand{display:flex;align-items:center;gap:9px;flex:1;min-width:0}
+.ib{padding:0;background:none;border:1px solid currentColor;color:var(--lg1);width:30px;height:30px;
+  border-radius:8px;cursor:pointer;font-size:15px;display:grid;place-items:center}
+.ib:hover{background:rgba(1,160,192,.16)}
+
+.tabs{position:sticky;top:60px;z-index:19;display:flex;gap:2px;padding:7px 9px 0;
+  background:var(--bg);border-bottom:1px solid var(--ln)}
+.tb{flex:1;padding:8px 3px;border:none;background:none;cursor:pointer;font-size:11.5px;
+  font-weight:700;color:var(--mu);border-bottom:2px solid transparent;border-radius:6px 6px 0 0}
+.tb:hover{color:var(--ink);background:var(--sf2)}
+.tb.on{color:var(--gr2);border-bottom-color:var(--vm)}
+html[data-theme="ink"] .tb.on{color:var(--teal)}
+
+main{padding:13px 13px 46px}
+.pane{display:none;animation:rise .28s ease}
+.pane.on{display:block}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:13px;padding:12px 13px;
+  margin-bottom:11px;box-shadow:var(--sh)}
+.card.tight{padding:10px 12px}
+.lbl{font-size:9.5px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:var(--mu)}
+.hd{display:flex;align-items:center;gap:7px;margin:15px 0 8px}
+.hd h2{font-size:10px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:var(--mu)}
+.ct{background:var(--sf2);border:1px solid var(--ln);border-radius:99px;padding:1px 8px;
+  font-size:10px;font-weight:700;font-family:ui-monospace,Menlo,monospace}
+
+.searchrow{display:flex;gap:7px;align-items:stretch;flex-wrap:wrap}
+.field{position:relative;flex:1 1 100%}
+.searchrow select{flex:1 1 auto;width:auto;margin:0}
+.searchrow .pri{flex:0 0 auto;padding-left:16px;padding-right:16px}
+.prefrow{display:flex;gap:6px 10px;align-items:center;flex-wrap:wrap;margin:9px 0 0;font-size:11.5px;color:var(--mu);font-weight:700}
+.prefrow label{display:inline-flex;gap:5px;align-items:center}
+.prefrow select{margin:0;width:auto;padding:5px 6px;font-size:11.5px;max-width:120px}
+.prefrow input[type=text]{width:78px;padding:5px 7px;font-size:12px;border-radius:9px}
+#liveBtn{padding:5px 9px;font-size:11.5px;border-radius:9px;margin:0;width:auto}
+#liveBtn.sel{border-color:var(--ok);color:var(--ok)}
+#liveNote{margin:6px 0 0;font-size:11px}#liveNote a{color:var(--gr2);font-weight:700}
+.res .price.nd{font-size:12px;color:var(--am)}
+.chip.off{opacity:.42;text-decoration:line-through}
+.field svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--mu);pointer-events:none}
+input[type=text],input[type=search]{width:100%;padding:11px 11px 11px 32px;font:inherit;font-size:13px;
+  border:1.5px solid var(--ln2);border-radius:11px;background:var(--sf);color:var(--ink)}
+input[type=search]{padding-left:11px}
+input:focus{outline:none;border-color:var(--gr2);box-shadow:0 0 0 3px rgba(23,145,170,.18)}
+
+button{font:inherit;font-weight:700;font-size:12.5px;cursor:pointer;border:1px solid var(--ln2);
+  background:var(--sf);color:var(--ink);padding:9px 13px;border-radius:10px;
+  transition:transform .12s,border-color .15s,background .15s}
+button:hover{border-color:var(--gr2);transform:translateY(-1px)}
+button:active{transform:translateY(0) scale(.98)}
+button.pri{background:linear-gradient(135deg,#075477,#087D9B);border-color:#075477;color:#F4FCFD;
+  box-shadow:0 4px 14px rgba(14,62,51,.26)}
+button.pri:hover{background:linear-gradient(135deg,#087D9B,#20A9BB)}
+button.warn{border-color:var(--bad);color:var(--bad)}
+button.warn:hover{background:var(--bad);color:#fff}
+button.wide{width:100%;padding:12px}
+button[disabled]{opacity:.55;cursor:not-allowed;transform:none}
+.row{display:flex;gap:7px}.row>*{flex:1}
+.stack{display:flex;flex-direction:column;gap:7px}
+
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:9px 0}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;
+  padding:5px 9px;border-radius:99px;border:1.5px solid var(--ln2);background:var(--sf2);
+  color:var(--mu);cursor:pointer;user-select:none}
+.chip input{display:none}
+.chip.sel{border-color:var(--gr2);background:rgba(23,145,170,.12);color:var(--gr2)}
+html[data-theme="ink"] .chip.sel{color:var(--teal);border-color:var(--teal);background:rgba(53,181,170,.14)}
+.chip .dot{width:6px;height:6px;border-radius:50%;background:var(--am)}
+.chip.granted .dot{background:var(--ok)}
+
+.status{display:flex;gap:8px;align-items:flex-start;font-size:11.5px;padding:9px 11px;
+  border-radius:10px;border:1px solid var(--ln);background:var(--sf2);margin-bottom:11px}
+.status .sd{width:8px;height:8px;border-radius:50%;background:var(--mu);margin-top:5px;flex:none}
+.status.ok{border-color:var(--ok);background:rgba(31,138,76,.10)}
+.status.ok .sd{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.status.err{border-color:var(--bad);background:rgba(194,47,47,.10)}
+.status.err .sd{background:var(--bad)}
+.status.busy .sd{background:var(--am);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.3}}
+.status b{display:block;font-size:11.5px}
+.status span{color:var(--mu);word-break:break-word}
+
+.plan{border:1.5px solid var(--am);border-left-width:4px;border-radius:12px;background:var(--sf);
+  padding:12px 13px;margin-bottom:11px;box-shadow:var(--sh)}
+.plan h3{font:800 13.5px/1.3 ui-serif,Georgia,serif;margin-bottom:5px}
+.plan p{font-size:11.5px;color:var(--mu);margin-bottom:9px}
+.url{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;background:var(--sf2);
+  border:1px solid var(--ln);border-radius:8px;padding:6px 8px;margin-bottom:5px;word-break:break-all}
+.grantnote{font-size:11px;color:var(--am);font-weight:700;margin-bottom:9px}
+
+.kv{display:flex;justify-content:space-between;gap:9px;padding:4px 0;font-size:12px;
+  border-bottom:1px dashed var(--ln)}
+.kv:last-child{border-bottom:none}
+.kv .k{color:var(--mu)}.kv .v{font-weight:700;text-align:right;max-width:64%;word-break:break-word}
+.meter{height:7px;border-radius:99px;background:var(--sf2);border:1px solid var(--ln);
+  overflow:hidden;margin:9px 0 4px}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--gr2));
+  transition:width .4s cubic-bezier(.2,.8,.2,1)}
+
+.res{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:10px 12px;
+  margin-bottom:8px;box-shadow:var(--sh);position:relative;overflow:hidden}
+.product-thumb{width:62px;height:62px;object-fit:contain;float:right;margin:0 0 5px 9px;border-radius:8px;background:#E9F8FB}
+.res::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--gr2)}
+.res.sp::before{background:var(--am)}
+.rt{font-weight:700;font-size:12.5px;line-height:1.35;margin-bottom:5px}
+.rm{display:flex;gap:7px;align-items:center;flex-wrap:wrap;font-size:10.5px;color:var(--mu);margin-bottom:7px}
+.price{font:800 13px/1 ui-serif,Georgia,serif;color:var(--gr2)}
+html[data-theme="ink"] .price{color:var(--teal)}
+.pill{font-size:9px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;
+  padding:2px 7px;border-radius:99px;background:var(--am);color:#241B04}
+.rank{font-family:ui-monospace,Menlo,monospace;font-size:10px;color:var(--mu)}
+
+.find{background:var(--sf);border:1px solid var(--ln);border-left:4px solid var(--heur);
+  border-radius:11px;padding:10px 12px;margin-bottom:8px;box-shadow:var(--sh)}
+.find.observed{border-left-color:var(--obs)}
+.find.history-backed{border-left-color:var(--hist)}
+.fh{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:5px}
+.fn{font-weight:700;font-size:12px;flex:1;min-width:110px}
+.tier{font-size:8.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;
+  padding:2px 7px;border-radius:99px;border:1px solid currentColor}
+.tier.observed{color:var(--obs)}.tier.history-backed{color:var(--hist)}.tier.heuristic{color:var(--heur)}
+.fd{font-size:11.5px;margin-bottom:5px}
+.fe{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;background:var(--sf2);
+  border-radius:7px;padding:6px 8px;margin-bottom:5px;word-break:break-word}
+.fnp{font-size:10.5px;color:var(--mu);font-style:italic}
+
+.saved{background:var(--sf);border:1px solid var(--ln);border-radius:11px;padding:10px 12px;
+  margin-bottom:8px;box-shadow:var(--sh)}
+.st{font-weight:700;font-size:12px;margin-bottom:4px;line-height:1.35}
+.sm{font-size:10.5px;color:var(--mu);margin-bottom:7px}
+.badge{font-size:9.5px;font-weight:800;padding:2px 8px;border-radius:99px;background:var(--vm);color:#fff}
+.badge.zero{background:var(--ok)}
+.mini{padding:5px 9px;font-size:11px}
+
+.hist{display:flex;gap:7px;align-items:center;background:var(--sf);border:1px solid var(--ln);
+  border-radius:10px;padding:8px 11px;margin-bottom:6px;font-size:11.5px}
+.hist .q{flex:1;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.empty{border:1px dashed var(--ln2);border-radius:12px;padding:15px;text-align:center;
+  color:var(--mu);font-size:12px;background:var(--sf)}
+.empty h3{font:800 13px/1.3 ui-serif,Georgia,serif;color:var(--ink);margin-bottom:5px}
+.clean{border-left:4px solid var(--ok)}
+.fine{font-size:10.5px;color:var(--mu);margin-top:7px}
+.diag{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;color:var(--mu);
+  background:var(--sf2);border:1px solid var(--ln);border-radius:9px;padding:9px 10px;white-space:pre-wrap;word-break:break-word}
+.toggle{display:flex;gap:9px;align-items:flex-start;background:var(--sf);border:1px solid var(--ln);
+  border-radius:11px;padding:11px 12px;font-size:12px;cursor:pointer}
+.scope p{font-size:11.5px;color:var(--mu);margin-bottom:7px}
+.scope strong{color:var(--ink)}
+
+#toast{position:fixed;left:50%;bottom:14px;transform:translate(-50%,14px);z-index:60;
+  background:linear-gradient(135deg,#075477,#087D9B);color:#F4FCFD;padding:9px 15px;border-radius:10px;
+  font-size:11.5px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;max-width:92%;text-align:center;
+  box-shadow:0 10px 26px rgba(0,0,0,.3)}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+:focus-visible{outline:2px solid var(--bl);outline-offset:2px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+select{width:100%;margin:0 0 9px;padding:9px 10px;font:inherit;font-size:12px;border:1.5px solid var(--ln2);border-radius:11px;background:var(--sf);color:var(--ink)}
+.rec{border:1.5px solid var(--ok);border-left-width:4px;border-radius:12px;background:var(--sf);padding:12px 13px;margin-bottom:9px;box-shadow:var(--sh)}
+.rec.alt{border-color:var(--ln2);border-left-color:var(--teal)}
+.why{margin:7px 0 9px 16px;font-size:11.5px}.why li{margin-bottom:3px}
+.pill.g{background:var(--ok);color:#fff}.pill.o{background:var(--sf2);color:var(--ink);border:1px solid var(--ln2)}
+.skipnote{font-size:10.5px;color:var(--bad);margin:0 0 7px}
+details.sk{margin:0 0 9px;font-size:11.5px}details.sk summary{cursor:pointer;font-weight:700;color:var(--mu)}
+/* v2.9 — inspection, genuine price, user reports */
+:root{--usr:#7A4FB5}html[data-theme="ink"]{--usr:#B796F0}
+.find.user-reported{border-left-color:var(--usr);border-left-style:dashed}
+:root{--tp:#0E7C86}html[data-theme="ink"]{--tp:#4FC9D3}
+.find.third-party{border-left-color:var(--tp);border-left-style:dotted}
+.tier.third-party{color:var(--tp)}
+.res.unrel{opacity:.72}.res.unrel .why{color:var(--bad);font-size:10.5px;font-weight:700}
+.hcard{border:1px dotted var(--tp);border-radius:10px;padding:8px 10px;margin:0 0 9px;background:var(--sf);font-size:11px}
+.hcard .lbl{color:var(--tp)}
+.hrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}.hrow b{font-weight:800}
+.eng{display:grid;grid-template-columns:auto 1fr;gap:2px 7px;font-size:11px;padding:4px 0;border-bottom:1px dashed var(--ln)}
+.eng .en{font-weight:800;color:var(--mu)}.eng .et{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.eng .eh{grid-column:2;color:var(--mu);font-size:10px}
+.ins .role{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--mu);margin-right:3px}
+.tier.user-reported{color:var(--usr)}
+.opts{display:flex;flex-direction:column;gap:6px;margin:0 0 9px}
+.opts .toggle{padding:8px 11px;font-size:11.5px;align-items:center}
+.opts select{margin:0;width:auto;padding:4px 6px;font-size:11.5px}
+.ins{display:grid;grid-template-columns:8px auto 1fr auto;gap:7px;align-items:center;font-size:11px;padding:5px 0;border-bottom:1px dashed var(--ln)}
+.ins:last-child{border-bottom:none}
+.ins .dot{width:7px;height:7px;border-radius:50%;background:var(--am)}
+.ins.read .dot,.ins.done .dot{background:var(--ok)}.ins.failed .dot{background:var(--bad)}
+.ins.reloading .dot,.ins.open .dot{animation:pulse 1s infinite}
+.ins .is{font-weight:800}.ins .it{color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.ins .ist{font-size:10px;color:var(--mu);white-space:nowrap}.ins .fine{grid-column:2/-1;margin:0;color:var(--bad)}
+.cost{background:var(--sf2);border:1px solid var(--ln);border-radius:9px;padding:5px 9px;margin:2px 0 8px}
+.cost .kv{font-size:11px;padding:2px 0}.cost .kv .v{font-weight:600}
+.cost .kv.tot{border-top:1px solid var(--ln2);margin-top:3px;padding-top:4px}.cost .kv.tot .k{color:var(--ink);font-weight:800}.cost .kv.tot .v{font-weight:800}
+.cost .nd{color:var(--am)}.cost .trap .v{color:var(--bad)}
+.adv{text-decoration:none;font-size:10px;color:var(--mu);border:1px dashed var(--ln2);border-radius:99px;padding:1px 6px}
+details.dets{margin:0 0 8px;font-size:11.5px}details.dets>summary{cursor:pointer;font-weight:700;color:var(--gr2);margin-bottom:6px}
+html[data-theme="ink"] details.dets>summary{color:var(--teal)}
+.rec.clean{border-left-color:var(--ok)}
+textarea{width:100%;min-height:62px;padding:9px 11px;font:inherit;font-size:12px;border:1.5px solid var(--ln2);border-radius:11px;background:var(--sf);color:var(--ink);resize:vertical;margin-bottom:7px}
+textarea:focus{outline:none;border-color:var(--gr2)}
+.find .mini{margin-top:6px}
+.sortrow{display:flex;gap:7px;margin:0 0 8px}.sortrow select{margin:0;padding:6px 8px;font-size:11.5px}
+.unit{font-weight:800;color:var(--teal)}
+.rm .nd{color:var(--am)}
+.near{border:1.5px solid var(--teal);border-left-width:4px;border-radius:12px;background:var(--sf);padding:10px 12px;margin:0 0 9px;font-size:11.5px}
+.near .ch{border-top:1px solid var(--ln);padding:7px 0 5px}.near .ch:first-of-type{border-top:none}
+.near .cn{font-weight:800}.near .st{color:var(--mu)}.near .ws{margin-top:3px}
+.near .ws.ok{color:var(--ok)}.near .ws.no{color:var(--bad)}.near .ws.un{color:var(--am)}
+.verdict{border:1.5px solid var(--ln2);border-left-width:4px;border-radius:12px;background:var(--sf);padding:11px 13px;margin:0 0 9px;box-shadow:var(--sh)}
+.verdict.good{border-left-color:var(--ok)}.verdict.warn{border-left-color:var(--bad)}.verdict.neutral{border-left-color:var(--am)}
+.verdict h3{font:800 14px/1.3 ui-serif,Georgia,serif;margin:3px 0 5px}
+.verdict ul{margin:4px 0 6px 16px;font-size:11.5px}.verdict li{margin-bottom:3px}
+.closest{border:1px solid var(--line,#d8cbaa);border-left:4px solid #c77700;border-radius:10px;padding:9px 11px;margin:0 0 10px;font-size:12.5px;line-height:1.45}
+.differs{color:#a35a00;font-weight:600;font-size:12px;margin:3px 0}
+html[data-theme="ink"] .differs{color:#f0b35a}
+#resBox{scroll-margin-top:96px}
+/* Financial-Helper */
+.tb{line-height:1.15}
+@media (max-width:340px){.tabs{gap:0;padding:7px 4px 0}.tb{font-size:10.5px;padding:8px 1px;letter-spacing:-.01em}}
+#pane-helper .kv .v{white-space:nowrap;max-width:none}
+#pane-helper .card label{display:block;font-size:10.5px;font-weight:700;color:var(--mu);margin-top:8px}
+#pane-helper .card label input[type=text]{padding:8px 10px;margin-top:3px;font-weight:400}
+#pane-helper .card label select{margin:3px 0 0;font-weight:400}
+#pane-helper .hd select{width:auto;margin:0 0 0 4px;padding:3px 5px;font-size:11px}
+#pane-helper button.chip{font:inherit;font-size:10.5px;font-weight:700;padding:5px 9px;transform:none;box-shadow:none}
+#pane-helper .card label.hcheck{display:flex;gap:8px;align-items:flex-start;font-weight:400;font-size:11.5px;color:var(--ink);cursor:pointer}
+#hDeal{margin-top:10px}
+#pane-helper .v.best,.hl.best b{color:var(--ok)}#pane-helper .v.nd2{color:var(--bad)}
+.go{font:800 14px/1.3 ui-serif,Georgia,serif;color:var(--am);margin-top:7px}.go span{font-family:inherit;font-size:12px;font-weight:600;color:var(--mu)}
+.go.offline,.go.online{color:var(--ok)}
+.hitem{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:10px 12px;margin-bottom:8px;box-shadow:var(--sh)}
+.hl{display:flex;gap:8px;align-items:center;font-size:11.5px;padding:4px 7px;border-radius:7px;margin-top:3px}
+.hl span:first-child{font-weight:700}.hl span:nth-child(2){flex:1;color:var(--mu)}
+.hl.best{background:rgba(24,175,192,.13);outline:1px solid var(--ok)}
+.hfoot{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:7px}.hfoot .fine{margin:0 auto 0 0}.hfoot .go{margin:0}
+.hrowu{border-top:1px dashed var(--ln);padding:9px 0 7px;margin-top:9px}.hrowu:first-child{border-top:none;margin-top:0}
+.hrowu .lbl{display:flex;justify-content:space-between;align-items:center}
+.ures{font-size:11.5px;font-weight:700;margin-top:6px;min-height:15px}.hrowu.best .ures{color:var(--ok)}
+.meter.over i{background:var(--bad)}
+.cbig{font:800 21px/1.25 ui-serif,Georgia,serif;margin-bottom:4px;word-break:break-word}
+#pane-helper .verdict p{font-size:11.5px;margin-top:4px}
+#cSrc a{color:var(--gr2);font-weight:700}html[data-theme="ink"] #cSrc a{color:var(--teal)}
+.hrules p{font-size:11.5px;margin-top:7px}
+
+.closest h3{font:800 14px/1.3 ui-serif,Georgia,serif;margin:0 0 4px}.closest p{margin:0;font-size:12px}.closest.absent{background:var(--sf);border-color:var(--ln2);border-left-color:var(--am)}
+.closest.quiet{border-left-width:1px;background:var(--sf2);border-color:var(--ln);padding:5px 10px 8px}
+.simrow{font-size:11.5px;padding:6px 0;border-top:1px dashed var(--ln)}.simrow .mini{margin-top:4px}
+.cartlog{border:1px solid var(--ln);background:var(--sf2);border-radius:10px;padding:8px 10px;margin:0 0 9px;font-size:11.5px}
+.cartlog .ws{margin-top:3px;padding-left:14px;text-indent:-14px}.cartlog .ws:before{content:"•";display:inline-block;width:14px;text-indent:0}
+.cartlog .ws.ok:before{content:"✓";color:var(--ok)}.cartlog .ws.no{color:var(--bad);font-weight:700}.cartlog .ws.no:before{content:"!"}.cartlog .mini{margin-top:6px}
+.seenon{font-size:10.5px;color:var(--mu);margin-top:5px;line-height:1.5}
+.lk{display:inline;border:none;background:none;padding:0;margin:0;font:inherit;font-weight:600;color:var(--gr2);text-decoration:underline;text-align:left;cursor:pointer;border-radius:2px;word-break:break-word}
+.lk:hover,.lk:active{transform:none;color:var(--ink)}html[data-theme="ink"] .lk{color:var(--teal)}
+.codeline{margin:0 0 7px}.model{margin:0 0 14px}.mh{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin:0 0 6px}.mh b{font:800 14px/1.3 ui-serif,Georgia,serif}.mh span{font-size:11px;color:var(--mu)}.model .rec{margin-bottom:7px}.mtag{font-size:10.5px;font-weight:700;color:var(--mu);margin:2px 0 0}#inspList{max-height:340px;overflow-y:auto}.sitehd{margin:10px 0 3px;font-size:13px}#siteCard .opts{margin:0 0 8px}#unsupported{margin-bottom:11px}</style>
+<link rel="stylesheet" href="layout.css">
+<script src="layout.js"></script>
+</head>
+<body>
+
+<header class="bar">
+  <div class="brand">
+    <svg class="lg" viewBox="60 60 1475 1005" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><g style="stroke:var(--lg1)"><path stroke-width="42" d="M490 820 312 205Q306 187 288 187H128Q118 187 114 178L88 108Q82 92 97 92H405Q421 92 427 107L645 726H1335Q1347 726 1351 714L1503 295Q1508 278 1492 278H548"/><path stroke-width="40" d="M275 827H730M968 827H1265"/><path stroke-width="36" d="M475 914H610M1045 914H1145"/><circle cx="730" cy="932" r="112" stroke-width="40"/><circle cx="1265" cy="932" r="112" stroke-width="40"/></g><g style="stroke:var(--lg2)"><path stroke-width="37" d="M770 362H1112M1205 365H1408M885 456H1373M979 551H1342M650 438 722 568Q758 636 840 636H1306"/><circle cx="727" cy="932" r="29" stroke-width="15"/><circle cx="1264" cy="932" r="29" stroke-width="15"/></g></g><circle cx="604" cy="348" r="30" style="fill:var(--lg1)"/><circle cx="755" cy="364" r="27" style="fill:var(--lg2)"/><circle cx="868" cy="451" r="29" style="fill:var(--lg2)"/></svg>
+    <svg class="lw" viewBox="255 20 1032 190" role="img" aria-label="Cameo Cart. No tricks. No turmoil."><path style="fill:var(--lg1)" d="M312.5 129Q301.2 129 291.3 124.8Q281.4 120.7 274 113.3Q266.5 105.9 262.2 96.2Q258 86.6 258 75.5Q258 64.4 262.2 54.7Q266.5 45 274 37.7Q281.4 30.3 291.3 26.2Q301.2 22 312.5 22Q325.9 22 337.2 27.8Q348.6 33.6 356 43.2L334.8 53.8Q330.7 49.4 324.9 46.8Q319.1 44.1 312.5 44.1Q306.1 44.1 300.5 46.5Q295 49 290.7 53.3Q286.5 57.6 284.1 63.3Q281.7 68.9 281.7 75.5Q281.7 82 284.1 87.7Q286.5 93.3 290.7 97.6Q295 102 300.5 104.4Q306.1 106.9 312.5 106.9Q319.1 106.9 324.9 104.2Q330.7 101.5 334.8 97L356 107.8Q348.6 117.4 337.2 123.2Q325.9 129 312.5 129ZM439.5 108.2H401.2L395.1 126H369L406.1 25H434.9L472 126H445.6ZM433 89.2 420.4 52.2 407.8 89.2ZM608 25V126H583.3V65.4L560.6 126H540.6L517.7 65.3V126H493V25H522.2L550.7 94.9L578.9 25ZM656 44.7V65.1H694.9V84.1H656V106.3H700V126H627V25H700V44.7ZM718 75.4Q718 60.1 725.2 47.9Q732.4 35.7 744.7 28.8Q756.9 22 771.6 22Q786.4 22 798.6 28.8Q810.9 35.7 817.9 47.9Q825 60.1 825 75.4Q825 90.8 817.9 103Q810.7 115.3 798.5 122.2Q786.4 129 771.6 129Q756.9 129 744.7 122.2Q732.4 115.3 725.2 103Q718 90.8 718 75.4ZM799.1 75.4Q799.1 61.6 791.6 53.3Q784.1 45.1 771.6 45.1Q759 45.1 751.5 53.3Q744 61.4 744 75.4Q744 89.3 751.5 97.5Q759 105.8 771.6 105.8Q784.1 105.8 791.6 97.5Q799.1 89.1 799.1 75.4ZM931.5 129Q920.2 129 910.3 124.8Q900.4 120.7 893 113.3Q885.5 105.9 881.2 96.2Q877 86.6 877 75.5Q877 64.4 881.2 54.7Q885.5 45 893 37.7Q900.4 30.3 910.3 26.2Q920.2 22 931.5 22Q944.9 22 956.2 27.8Q967.6 33.6 975 43.2L953.8 53.8Q949.7 49.4 943.9 46.8Q938.1 44.1 931.5 44.1Q925.1 44.1 919.5 46.5Q914 49 909.7 53.3Q905.5 57.6 903.1 63.3Q900.7 68.9 900.7 75.5Q900.7 82 903.1 87.7Q905.5 93.3 909.7 97.6Q914 102 919.5 104.4Q925.1 106.9 931.5 106.9Q938.1 106.9 943.9 104.2Q949.7 101.5 953.8 97L975 107.8Q967.6 117.4 956.2 123.2Q944.9 129 931.5 129ZM1057.5 108.2H1019.2L1013.1 126H987L1024.1 25H1052.9L1090 126H1063.6ZM1051 89.2 1038.4 52.2 1025.8 89.2ZM1166.3 126 1144.5 87.9H1138.4V126H1113V25H1155.7Q1168.1 25 1176.8 29.2Q1185.5 33.3 1189.8 40.6Q1194.1 47.9 1194.1 56.8Q1194.1 66.9 1188.2 74.8Q1182.4 82.7 1170.9 86L1195 126ZM1138.4 70.5H1154.2Q1161.2 70.5 1164.7 67.2Q1168.2 63.8 1168.2 57.8Q1168.2 52 1164.7 48.7Q1161.2 45.4 1154.2 45.4H1138.4ZM1284 25V44.7H1256.9V126H1232.1V44.7H1205V25Z"/><path style="fill:var(--lg2)" d="M258 206V164H264.4L290.8 196.3H287.6V164H295.3V206H288.9L262.6 173.7H265.7V206ZM337.8 206.6Q332.9 206.6 328.8 205Q324.6 203.4 321.6 200.4Q318.5 197.5 316.8 193.6Q315.2 189.7 315.2 185Q315.2 180.3 316.8 176.4Q318.5 172.5 321.6 169.6Q324.6 166.6 328.8 165Q332.9 163.4 337.8 163.4Q342.7 163.4 346.8 165Q350.9 166.6 354 169.6Q357 172.5 358.7 176.4Q360.4 180.3 360.4 185Q360.4 189.7 358.7 193.6Q357 197.6 354 200.5Q350.9 203.4 346.8 205Q342.7 206.6 337.8 206.6ZM337.8 199.8Q341 199.8 343.7 198.7Q346.4 197.6 348.3 195.6Q350.3 193.6 351.4 190.9Q352.5 188.2 352.5 185Q352.5 181.8 351.4 179.1Q350.3 176.4 348.3 174.4Q346.4 172.4 343.7 171.3Q341 170.2 337.8 170.2Q334.6 170.2 331.9 171.3Q329.3 172.4 327.3 174.4Q325.2 176.4 324.1 179.1Q323 181.8 323 185Q323 188.2 324.1 190.9Q325.2 193.6 327.2 195.6Q329.2 197.6 331.9 198.7Q334.6 199.8 337.8 199.8ZM416.9 206V170.6H403V164H438.6V170.6H424.7V206ZM456.1 206V164H473.3Q481.7 164 486.5 168Q491.2 171.9 491.2 178.9Q491.2 183.6 489.1 186.9Q486.9 190.2 482.9 192Q478.9 193.8 473.4 193.8H460.4L463.9 190.2V206ZM483.6 206 472.9 190.8H481.3L492 206ZM463.9 191.1 460.4 187.3H473Q478.2 187.3 480.8 185.1Q483.4 182.9 483.4 178.9Q483.4 174.9 480.8 172.8Q478.2 170.6 473 170.6H460.4L463.9 166.8ZM511.5 206V164H519.3V206ZM561.7 206.6Q556.9 206.6 552.7 205Q548.6 203.4 545.6 200.5Q542.6 197.6 540.9 193.6Q539.2 189.7 539.2 185Q539.2 180.3 540.9 176.4Q542.6 172.4 545.6 169.5Q548.7 166.6 552.8 165Q556.9 163.4 561.7 163.4Q566.9 163.4 571.1 165.2Q575.4 166.9 578.3 170.4L573.3 175.2Q571 172.7 568.2 171.5Q565.4 170.2 562.1 170.2Q558.8 170.2 556 171.3Q553.3 172.4 551.3 174.4Q549.3 176.4 548.2 179.1Q547.1 181.8 547.1 185Q547.1 188.2 548.2 190.9Q549.3 193.6 551.3 195.6Q553.3 197.6 556 198.7Q558.8 199.8 562.1 199.8Q565.4 199.8 568.2 198.5Q571 197.3 573.3 194.8L578.3 199.6Q575.4 203 571.1 204.8Q566.9 206.6 561.7 206.6ZM603.8 196.1 603.4 186.9 625.4 164H634.2L615.9 183.4L611.6 188.2ZM596.9 206V164H604.7V206ZM626.1 206 610.1 186.9 615.2 181.2 635.3 206ZM665.2 206.6Q660.3 206.6 655.8 205.2Q651.3 203.8 648.6 201.6L651.3 195.5Q653.8 197.5 657.6 198.8Q661.3 200.1 665.2 200.1Q668.5 200.1 670.5 199.4Q672.6 198.7 673.5 197.4Q674.5 196.2 674.5 194.7Q674.5 192.7 673.1 191.6Q671.7 190.4 669.5 189.7Q667.3 189 664.7 188.4Q662 187.8 659.3 187Q656.7 186.2 654.5 184.9Q652.3 183.6 650.9 181.5Q649.5 179.3 649.5 175.9Q649.5 172.5 651.4 169.7Q653.2 166.8 656.9 165.1Q660.7 163.4 666.4 163.4Q670.2 163.4 673.9 164.4Q677.7 165.3 680.4 167.1L678 173.2Q675.1 171.5 672.1 170.7Q669.1 169.9 666.4 169.9Q663.1 169.9 661.1 170.7Q659.1 171.4 658.2 172.7Q657.3 174 657.3 175.6Q657.3 177.5 658.6 178.7Q660 179.8 662.2 180.5Q664.3 181.2 667 181.8Q669.7 182.4 672.4 183.2Q675.1 184 677.3 185.2Q679.5 186.5 680.8 188.7Q682.2 190.8 682.2 194.1Q682.2 197.5 680.3 200.3Q678.5 203.2 674.7 204.9Q670.9 206.6 665.2 206.6ZM703.2 206.4Q701.1 206.4 699.7 205Q698.2 203.6 698.2 201.4Q698.2 199.2 699.7 197.8Q701.1 196.5 703.2 196.5Q705.2 196.5 706.6 197.8Q708.1 199.2 708.1 201.4Q708.1 203.6 706.6 205Q705.2 206.4 703.2 206.4ZM755.8 206V164H762.2L788.6 196.3H785.4V164H793.1V206H786.7L760.4 173.7H763.6V206ZM835.7 206.6Q830.7 206.6 826.6 205Q822.5 203.4 819.4 200.4Q816.3 197.5 814.7 193.6Q813 189.7 813 185Q813 180.3 814.7 176.4Q816.3 172.5 819.4 169.6Q822.5 166.6 826.6 165Q830.7 163.4 835.6 163.4Q840.5 163.4 844.6 165Q848.7 166.6 851.8 169.6Q854.9 172.5 856.5 176.4Q858.2 180.3 858.2 185Q858.2 189.7 856.5 193.6Q854.9 197.6 851.8 200.5Q848.7 203.4 844.6 205Q840.5 206.6 835.7 206.6ZM835.6 199.8Q838.8 199.8 841.5 198.7Q844.2 197.6 846.2 195.6Q848.1 193.6 849.3 190.9Q850.4 188.2 850.4 185Q850.4 181.8 849.3 179.1Q848.1 176.4 846.2 174.4Q844.2 172.4 841.5 171.3Q838.8 170.2 835.6 170.2Q832.4 170.2 829.8 171.3Q827.1 172.4 825.1 174.4Q823.1 176.4 822 179.1Q820.8 181.8 820.8 185Q820.8 188.2 822 190.9Q823.1 193.6 825 195.6Q827 197.6 829.7 198.7Q832.4 199.8 835.6 199.8ZM914.7 206V170.6H900.8V164H936.4V170.6H922.5V206ZM971.9 206.6Q963.3 206.6 958.4 201.7Q953.5 196.9 953.5 187.7V164H961.3V187.4Q961.3 193.9 964.1 196.8Q966.9 199.8 972 199.8Q977.1 199.8 979.9 196.8Q982.6 193.9 982.6 187.4V164H990.3V187.7Q990.3 196.9 985.4 201.7Q980.5 206.6 971.9 206.6ZM1012.8 206V164H1030Q1038.4 164 1043.2 168Q1048 171.9 1048 178.9Q1048 183.6 1045.8 186.9Q1043.6 190.2 1039.6 192Q1035.7 193.8 1030.1 193.8H1017.1L1020.6 190.2V206ZM1040.3 206 1029.7 190.8H1038L1048.7 206ZM1020.6 191.1 1017.1 187.3H1029.7Q1034.9 187.3 1037.5 185.1Q1040.1 182.9 1040.1 178.9Q1040.1 174.9 1037.5 172.8Q1034.9 170.6 1029.7 170.6H1017.1L1020.6 166.8ZM1068.2 206V164H1074.6L1093 194.7H1089.6L1107.7 164H1114.1L1114.2 206H1106.8L1106.7 175.6H1108.3L1092.9 201.2H1089.5L1073.9 175.6H1075.7V206ZM1156.8 206.6Q1151.9 206.6 1147.7 205Q1143.6 203.4 1140.5 200.4Q1137.5 197.5 1135.8 193.6Q1134.1 189.7 1134.1 185Q1134.1 180.3 1135.8 176.4Q1137.5 172.5 1140.5 169.6Q1143.6 166.6 1147.7 165Q1151.9 163.4 1156.7 163.4Q1161.6 163.4 1165.7 165Q1169.9 166.6 1172.9 169.6Q1176 172.5 1177.7 176.4Q1179.3 180.3 1179.3 185Q1179.3 189.7 1177.7 193.6Q1176 197.6 1172.9 200.5Q1169.9 203.4 1165.7 205Q1161.6 206.6 1156.8 206.6ZM1156.7 199.8Q1159.9 199.8 1162.6 198.7Q1165.3 197.6 1167.3 195.6Q1169.3 193.6 1170.4 190.9Q1171.5 188.2 1171.5 185Q1171.5 181.8 1170.4 179.1Q1169.3 176.4 1167.3 174.4Q1165.3 172.4 1162.6 171.3Q1159.9 170.2 1156.7 170.2Q1153.5 170.2 1150.9 171.3Q1148.2 172.4 1146.2 174.4Q1144.2 176.4 1143.1 179.1Q1142 181.8 1142 185Q1142 188.2 1143.1 190.9Q1144.2 193.6 1146.2 195.6Q1148.1 197.6 1150.8 198.7Q1153.5 199.8 1156.7 199.8ZM1199.2 206V164H1207V206ZM1229.9 206V164H1237.7V199.4H1259.7V206ZM1279.1 206.4Q1277 206.4 1275.6 205Q1274.2 203.6 1274.2 201.4Q1274.2 199.2 1275.6 197.8Q1277 196.5 1279.1 196.5Q1281.1 196.5 1282.6 197.8Q1284 199.2 1284 201.4Q1284 203.6 1282.6 205Q1281.1 206.4 1279.1 206.4Z"/></svg>
+  </div>
+  <button class="ib" id="layoutBtn" type="button" title="Switch layout" aria-label="Switch layout"><i></i></button>
+  <button class="ib" id="themeBtn" type="button" title="Toggle theme" aria-label="Toggle theme">◐</button>
+</header>
+
+<nav class="tabs">
+  <button class="tb on" type="button" data-tab="research">Research</button>
+  <button class="tb" type="button" data-tab="page">This page</button>
+  <button class="tb" type="button" data-tab="saved">Saved</button>
+  <button class="tb" type="button" data-tab="settings">Settings</button>
+  <button class="tb" type="button" data-tab="helper">Financial-Helper</button>
+</nav>
+
+<main>
+  <section class="pane on" id="pane-research">
+    <div class="status" id="status"><span class="sd"></span><div><b id="statusTitle">Ready</b><span id="statusBody">Type a product, pick sites, then Plan it.</span></div></div>
+
+    <div id="idleBox">
+      <div class="searchrow">
+        <div class="field">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+          <input id="q" type="text" placeholder="sony wh-1000xm5" aria-label="What should I look for?" autocomplete="off">
+        </div>
+        <select id="catSel" aria-label="Type of product" title="Type of product: chooses the shops and nearby stores searched, and sets aside listings of another type"></select>
+        <button class="pri" id="planBtn" type="button">Plan it</button>
+      </div>
+      <div class="prefrow">
+        <label title="The currency you want to search and buy in. Amounts are never converted.">Currency <select id="curSel" aria-label="Currency to search and buy in"></select></label>
+        <label title="Your 6-digit pincode, to find stores near you that also sell online">Pincode <input id="pinIn" type="text" inputmode="numeric" maxlength="6" placeholder="e.g. 500081" autocomplete="postal-code" aria-label="Your pincode, for nearby stores"></label>
+        <button id="liveBtn" type="button" title="Use Firefox's location service: finds stores near where you are, fills your pincode, and lets the websites research opens use your location">📍 Use my live location</button>
+        <label>within <select id="radiusSel" aria-label="How far from you"><option value="2">2 km</option><option value="5">5 km</option><option value="10">10 km</option><option value="20">20 km</option></select></label>
+      </div>
+      <p class="fine hidden" id="liveNote"></p>
+      <p class="fine" id="prefNote" style="margin-top:5px"></p>
+      <div class="chips" id="sitePick"></div>
+      <div class="lbl" style="margin:2px 0 0">Also search the web, then open the results</div>
+      <div class="chips" id="enginePick"></div>
+      <select id="chanSel" aria-label="Where to buy"><option value="any">Online or in-store, whichever is best</option><option value="stores">Only shops that also have a physical store 🏬</option></select>
+      <div class="opts">
+        <label class="toggle"><input type="checkbox" id="inspChk"><span style="flex:1">Open up to
+          <select id="pagesMax" aria-label="How many product pages per search"><option value="10">10</option><option value="20">20</option><option value="40">40</option><option value="60">60</option></select>
+          product pages that fit your search, and check each one and its code for genuine price &amp; deceptive design (more pages take longer; ads and non-shops are skipped)</span></label>
+        <label class="toggle"><input type="checkbox" id="siteChk"><span style="flex:1">Whole websites: at each shop found, also read up to
+          <select id="siteMax" aria-label="How many pages per website"><option value="5">5</option><option value="10">10</option><option value="25">25</option><option value="50">50</option></select>
+          other pages of its website (returns, cancellation, offers, sign-up, more products…) and the tabs inside them</span></label>
+        <label class="toggle"><input type="checkbox" id="cartChk"><span>Basket and checkout test: at each shop, set my location, put one product in the basket, look at the checkout page for added costs and tricks, then take it out again. If you are signed in there, it is your real basket. Never orders, pays, signs in or types</span></label>
+        <label class="toggle"><input type="checkbox" id="histChk"><span>Price history: look the product up on price-tracker sites (PriceHistory, PriceBefore, BuyHatke, Smartprix, camelcamelcamel, PriceSpy) to catch fake discounts and “deals” that aren’t</span></label>
+        <label class="toggle"><input type="checkbox" id="reloadChk"><span>Reload test: reload the first pages, and those with a countdown or stock claim, once about a minute later, to see if countdowns, stock claims or prices reset</span></label>
+        <label class="toggle"><input type="checkbox" id="pinChk"><span>Nearby stores: with your live location or a pincode, look up stores near you (D-Mart, Reliance, Croma, Samsung…) on OpenStreetMap, find the product on their websites and read what each website says about availability where you are</span></label>
+        <label class="toggle"><input type="checkbox" id="oneOkChk"><span>Approve once: open those result pages without asking again (Firefox asks for access to all websites; off = I show you the list and ask a second time)</span></label>
+        <label class="toggle"><input type="checkbox" id="closeChk"><span>Close the tabs I opened when everything has been read</span></label>
+        <label class="toggle"><input type="checkbox" id="siteLocChk"><span>Set my location on product pages opened for research, using the website’s location controls</span></label>
+      </div>
+      <p class="fine">Nothing opens until you approve. Tabs open in this window, behind the page you are on, and close when the research is done. Green dot = access already granted. Cameo Cart never signs in, orders or pays, and never clicks or types in your own tabs. In the tabs it opens, it sets your location, opens folded sections, and tests the basket, each only if you ticked that.</p>
+    </div>
+
+    <div class="plan hidden" id="planBox">
+      <h3>Plan for “<span id="planQ"></span>”</h3>
+      <p>I will open these tabs in this window, behind the page you are on, and read what is on them:</p>
+      <div id="planUrls"></div>
+      <p id="planInspect" style="margin-top:8px"></p>
+      <div class="grantnote hidden" id="grantNote"></div>
+      <div class="row">
+        <button class="pri" id="approveBtn" type="button">Approve &amp; open</button>
+        <button id="denyBtn" type="button">Cancel</button>
+      </div>
+    </div>
+
+    <div class="card hidden" id="runBox">
+      <div class="kv"><span class="k">Searching</span><span class="v" id="runQ">—</span></div>
+      <div class="kv"><span class="k">Tabs read</span><span class="v" id="runProg">0 / 0</span></div>
+      <div class="kv"><span class="k">State</span><span class="v" id="runState">—</span></div>
+      <div class="meter"><i id="runMeter" style="width:0%"></i></div>
+      <p class="fine" id="holdNote" style="margin:8px 0 0">Recommendations appear once every page has been read. <b>Finish early</b> shows what has been read so far. Your own tabs are never closed.</p>
+      <div class="stack" style="margin-top:9px">
+        <div class="row">
+          <button id="rereadBtn" type="button">Re-read tabs</button>
+          <button id="finishBtn" type="button">Finish early</button>
+        </div>
+        <button class="hidden" id="inspBtn" type="button">Inspect product pages now</button>
+        <button class="warn" id="stopBtn" type="button">Stop &amp; close tabs</button>
+      </div>
+    </div>
+
+    <div class="plan hidden" id="engBox">
+      <h3>Open the search-engine results?</h3>
+      <p id="engText"></p>
+      <div id="engList"></div>
+      <div class="grantnote" id="engGrant"></div>
+      <div class="row">
+        <button class="pri" id="engApprove" type="button">Approve &amp; open</button>
+        <button id="engSkip" type="button">Skip</button>
+      </div>
+    </div>
+
+    <div class="card hidden" id="inspBox">
+      <div class="lbl" style="margin-bottom:4px">Product-page inspection</div>
+      <div id="inspList"></div>
+    </div>
+
+    <div class="hidden" id="resBox">
+      <div class="hd"><h2 id="resTitle">Results</h2><span class="ct" id="resCount">0</span><button class="mini hidden" id="viewClose" type="button" style="margin-left:auto">Back to current</button></div>
+      <p class="fine" style="margin:0 0 8px">Lowest genuine price first. Sponsored results are flagged, never hidden. Prices are retailer-reported, as seen just now.</p>
+      <p class="skipnote hidden" id="partNote" style="margin:0 0 9px">Based on partial reading: this research was ended before every page was read, so a better deal or a hidden cost may have been missed.</p>
+      <p class="skipnote hidden" id="gapNote" style="margin:0 0 9px"></p>
+      <p class="fine hidden" id="fitNote" style="margin:0 0 9px"></p>
+      <div id="verdictBox"></div>
+      <div id="recBox"></div>
+      <div id="nearBox"></div>
+      <div class="card tight"><div class="lbl" style="margin-bottom:6px">Add a price from a physical shop</div>
+        <div class="row"><input id="qStore" type="text" placeholder="Shop name" style="padding-left:11px"><input id="qPrice" type="text" inputmode="decimal" placeholder="Price" style="padding-left:11px"></div>
+        <div class="row" style="margin-top:6px"><input id="qQty" type="text" inputmode="decimal" placeholder="Quantity (optional)" style="padding-left:11px"><select id="qUnit" aria-label="Unit" style="margin:0"><option value="pcs">pcs</option><option value="g">g</option><option value="kg">kg</option><option value="ml">ml</option><option value="l">L</option><option value="dozen">dozen</option></select></div>
+        <button class="mini" id="qBtn" type="button" style="margin-top:6px">Add to comparison</button></div>
+      <div class="hd"><h2>All listings</h2></div>
+      <div class="sortrow">
+        <select id="filterKind" aria-label="Show"><option value="all">Online + offline</option><option value="online">Online</option><option value="offline">Offline</option></select>
+        <select id="sortBy" aria-label="Sort by"><option value="unit">Unit price</option><option value="total">Genuine total</option><option value="rating">Rating</option></select>
+      </div>
+      <div id="resList"></div>
+      <div id="unrelBox"></div>
+    </div>
+
+    <div class="hd"><h2>History</h2><span class="ct" id="histCount">0</span></div>
+    <div id="histList"></div>
+    <div class="empty" id="histEmpty">No research yet. Type something above.</div>
+
+    <div class="hd"><h2>Diagnostics</h2></div>
+    <div class="diag" id="diag">checking…</div>
+    <div class="row" style="margin-top:7px">
+      <button class="mini" id="diagBtn" type="button">Run checks</button>
+      <button class="mini" id="resetBtn" type="button">Reset task</button>
+    </div>
+  </section>
+
+  <section class="pane" id="pane-page">
+    <div class="plan hidden" id="grantBox">
+      <h3>Site access needed</h3>
+      <p>Firefox does not grant site access at install. Nothing is read until you allow it.</p>
+      <div class="url" id="grantHost">—</div>
+      <button class="pri wide" id="grantBtn" type="button">Grant access to this site</button>
+      <p class="fine" id="grantMsg"></p>
+    </div>
+    <div class="empty hidden" id="unsupported">
+      <h3>This website isn’t read automatically</h3>
+      <p>Open a product or basket page on a supported shop (Amazon, Flipkart, Reliance Digital, Croma, Vijay Sales), then press Re-read. On any other website’s product page, press one of these: Firefox asks once whether I may read that website.</p>
+      <button id="readBtn" type="button" style="margin-top:9px">Read this page</button>
+      <button class="pri" id="verifyBtn2" type="button" style="margin-top:9px">Verify this price</button>
+    </div>
+    <div id="pageVerdict"></div>
+    <div class="card hidden" id="siteCard">
+      <div class="lbl">Check this whole website · <span id="siteHost">—</span></div>
+      <div id="siteOpts">
+        <p class="fine" style="margin:5px 0 7px">Opens many pages of this website behind yours, several at a time, with the tabs and folded sections inside them, and reads each page and its code for deceptive design. Your open tabs of this website are included. Then the tabs close.</p>
+        <div class="opts">
+          <label class="toggle"><span style="flex:1">Read up to <select id="siteMaxOne" aria-label="How many pages of this website"><option value="10">10</option><option value="25">25</option><option value="50">50</option><option value="100">100</option><option value="300">300</option></select> pages</span></label>
+          <label class="toggle"><input type="checkbox" id="siteCartOne"><span>Also put one product in the basket, look at the checkout page, and take it out again. Never orders, pays, signs in or types. If you are signed in, it is your real basket</span></label>
+        </div>
+        <button class="pri wide" id="siteBtn" type="button">Check this whole website</button>
+      </div>
+      <div class="hidden" id="siteRun">
+        <p class="fine" id="siteProg" style="margin:6px 0">Starting…</p>
+        <div class="meter"><i id="siteMeter" style="width:0%"></i></div>
+        <button class="warn wide" id="siteStop" type="button" style="margin-top:9px">Stop</button>
+      </div>
+      <div id="siteOut"></div>
+    </div>
+    <div class="hidden" id="pageBody">
+      <div class="card">
+        <div class="rt" id="pTitle">—</div>
+        <div class="kv"><span class="k">Price</span><span class="v" id="pPrice">—</span></div>
+        <div class="kv"><span class="k">Was</span><span class="v" id="pWas">—</span></div>
+        <div class="kv hidden" id="pDelivRow"><span class="k">Delivery</span><span class="v" id="pDeliv">—</span></div>
+        <div class="kv"><span class="k">Genuine price</span><span class="v" id="pGen">—</span></div>
+        <div class="kv"><span class="k">Seen</span><span class="v" id="pSeen">—</span></div>
+        <p class="fine">All values above are retailer-reported and unverified.</p>
+        <div id="pCode"></div>
+      </div>
+      <div class="row" style="margin-bottom:11px">
+        <button class="pri" id="rescanBtn" type="button">Re-read page</button>
+        <button id="saveBtn" type="button">Save item</button>
+      </div>
+      <button class="pri wide" id="verifyBtn" type="button" style="margin-bottom:6px">Verify this price</button>
+      <p class="fine" style="margin:0 0 11px">Searches the shops, Google / DuckDuckGo and price-history sites for this product, then tells you whether this page’s genuine price is the lowest found, whether its discount holds up, and what its price history says. You approve the tabs first.</p>
+      <div class="hd"><h2>Findings</h2><span class="ct" id="findCount">0</span></div>
+      <div id="findList"></div>
+      <div class="empty clean hidden" id="findEmpty">
+        <h3>Nothing flagged here</h3>
+        <p>No listed pattern was found — that is not the same as the page being honest.</p>
+      </div>
+
+      <div class="hd"><h2>Your reports for <span id="repHost">—</span></h2><span class="ct" id="repCount">0</span></div>
+      <div id="repList"></div>
+      <div class="card tight">
+        <p class="fine" style="margin:0 0 7px">Things only you can see — a cancellation call, a refund, a fee at checkout. Shown as <em>user-reported</em>, never as observed fact. Stays on this device.</p>
+        <select id="repKind" aria-label="Kind of report"><option value="cancellation">Cancellation friction</option><option value="refund">Refund or return problem</option>
+          <option value="fee">Hidden fee at checkout</option><option value="pressure">Pressure tactic</option><option value="other">Other</option></select>
+        <textarea id="repText" placeholder="What happened, when, and how many steps it took" maxlength="600"></textarea>
+        <button class="mini" id="repBtn" type="button">Save report</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="pane" id="pane-saved">
+    <div class="hd"><h2>Saved items</h2><span class="ct" id="savedCount">0</span></div>
+    <input id="savedSearch" type="search" placeholder="Search title or site…" aria-label="Search saved items">
+    <div id="savedList" style="margin-top:9px"></div>
+    <div class="empty" id="savedEmpty">Nothing saved yet. Use <em>Save item</em> on a product page.</div>
+  </section>
+
+  <section class="pane" id="pane-settings">
+    <div class="hd"><h2>Settings</h2></div>
+    <label class="toggle"><input type="checkbox" id="badgeChk"><span>Show a badge count on the toolbar icon</span></label>
+    <div class="hd"><h2>Your data</h2></div>
+    <div class="stack">
+      <button id="exportBtn" type="button">Export JSON</button>
+      <button id="importBtn" type="button">Import JSON</button>
+      <input type="file" id="importFile" accept="application/json,.json" class="hidden">
+      <button class="warn" id="wipeBtn" type="button">Delete all data</button>
+    </div>
+    <p class="fine" id="importMsg"></p>
+    <div class="hd"><h2>Site access</h2></div>
+    <div class="card tight" id="permList"></div>
+    <div class="hd"><h2>Scope</h2></div>
+    <div class="card tight scope">
+      <p><strong>Research:</strong> opens approved retailer and search-engine tabs in this Firefox window, reads their prices and product pages, checks them for deceptive design, and closes its tabs when you finish. Sites that require access prompt Firefox for approval.</p>
+      <p><strong>Nearby stores:</strong> with your live location or a pincode, looks up branches of chains that also sell online (D-Mart, Reliance Smart / JioMart, Reliance Digital, Croma, Vijay Sales, Samsung, Spencer's, Ratnadeep, Apollo, MedPlus…) within the distance you chose on OpenStreetMap, finds the product on their websites, and sets your location there. What the website says is quoted; stock is never claimed.</p>
+      <p><strong>Your location on websites:</strong> on product pages research opened, clicks the website's own “Use my current location” button and answers that website's location request with your live location (only in those tabs), or types your pincode into its own pincode box; then quotes what the website says about delivery. Never in your own tabs.</p>
+      <p><strong>Verify this price:</strong> searches for the page's exact product name and runs the same research, then compares this page's genuine price with what was found and with third-party price history.</p>
+      <p><strong>Whole website:</strong> opens pages of one website in its own background tabs (your click on “Check this whole website”, or the research plan you approved, is the approval), opens the tabs and folded sections inside them, and reads each page, its styles and its code. Links that would do something (log out, add, delete, apply…), your account, orders, addresses and payments, and files are never opened. Very large shops have millions of pages, so it reads the number you choose, every kind of page first, and says how many it found and read.</p>
+      <p><strong>Reading the code:</strong> on every product page a research opens and on every page of a website check, the scripts inside the page are read. Up to 10 of the script files each page loads are fetched once more, without cookies, and read too; also for the page you show under “This page”, never for your other tabs. Nothing in them is run. A random number counts only when the code gives it to such a number, a countdown only when its length is fixed in the code.</p>
+      <p><strong>Basket and checkout test:</strong> only if ticked. Sets your location if you gave one, presses “Add to cart” once, reads the basket and the checkout page, and takes the product out again. It never presses anything that orders, pays, subscribes, joins or signs in, and types nothing. A checkout that asks for an account is read no further.</p>
+      <p><strong>Exact product:</strong> with “Verify this price” or a full product name, a listing counts only with the same model number, or the same brand, series and specifications. A listing with another size, speed, kit, colour or model is set aside with the reason.</p>
+      <p><strong>Layer 1 · text &amp; numbers:</strong> hidden, conditional or later-revealed costs and fees; conditional offers; claimed % vs the two prices; unit price; bundle maths; urgency, scarcity and activity claims; incentivised reviews, missing rating breakdown, unexplained badges, review gating; trial and renewal terms; confirmshaming; double-negative opt-outs; buttons that also sign you up; fake system or download buttons; app and login walls.</p>
+      <p><strong>Layer 2 · measured on screen:</strong> accept vs decline size, fill and contrast; tiny or faint ad labels and terms; toggles drawn off while on; pop-up and cookie-wall coverage; urgency bars on an endless animation.</p>
+      <p><strong>Layer 3 · tests you approve:</strong> the reload test; your location set on the websites research opens; pop-ups that reappear or fire when you leave; history padding; variant headline vs selected option.</p>
+      <p><strong>Layer 4 · your own history:</strong> countdowns and stock that never move, 'was' prices above anything you saw, endless 'limited time', price differences by sign-in / membership / location, review jumps, terms that got worse.</p>
+      <p><strong>Layer 5 · your reports:</strong> tier <em>user-reported</em>, attributed to you, never shown as observed.</p>
+      <p><strong>Never claims:</strong> intent or fraud, true stock, review authenticity, legality, or anything about email, app or phone flows you did not audit. Unknown is "Not disclosed", never 0.</p>
+      <p><strong>Conveniences:</strong> Financial-Helper includes unit-price and budget checks, plus an exchange-rate estimate. You can capture a product page, optionally auto-save pages with structured product prices, record store quotes, and save or refresh an order page. Auto-save asks Firefox for site access.</p>
+      <p><strong>Honesty:</strong> unknown is never shown as zero. Every warning states its tier, its evidence, and what it does not prove.</p>
+      <p><strong>Network:</strong> pages load because you approved or opened them. Nearby-store requests send your rounded live location or pincode to OpenStreetMap; store shelf prices are manual quotes you enter.</p>
+    </div>
+  </section>
+  <section class="pane" id="pane-helper">
+    <div class="hd" style="margin-top:4px"><h2>Financial-Helper</h2><label class="fine" style="margin:0 0 0 auto">Amounts in <select id="hCur" aria-label="Currency the amounts are shown in"></select></label></div>
+    <div class="chips" id="hChips" role="group" aria-label="Financial helper sections">
+      <button class="chip sel" type="button" data-hs="compare">Price comparison</button>
+      <button class="chip" type="button" data-hs="decoder">Deal decoder</button>
+      <button class="chip" type="button" data-hs="unit">Unit price</button>
+      <button class="chip" type="button" data-hs="budget">Budget</button>
+      <button class="chip" type="button" data-hs="currency">Currency</button>
+      <button class="chip" type="button" data-hs="rules">Smart shopping rules</button>
+    </div>
+
+    <div class="hsec" id="h-compare">
+      <div class="card" id="hForm">
+        <div class="lbl">Best deal finder: offline or online?</div>
+        <label>Item<input type="text" data-f="item" maxlength="120" placeholder="e.g. Notebook, pack of 6" autocomplete="off"></label>
+        <div class="row"><label>Offline price<input type="text" inputmode="decimal" data-f="offP" autocomplete="off"></label><label>Offline discount %<input type="text" inputmode="decimal" data-f="offD" placeholder="0" autocomplete="off"></label></div>
+        <div class="row"><label>Online price<input type="text" inputmode="decimal" data-f="onP" autocomplete="off"></label><label>Online discount %<input type="text" inputmode="decimal" data-f="onD" placeholder="0" autocomplete="off"></label></div>
+        <label>Online delivery charge (if any)<input type="text" inputmode="decimal" data-f="deliv" placeholder="0" autocomplete="off"></label>
+        <div id="hDeal"></div>
+        <div class="row" style="margin-top:9px"><button class="pri" id="hAdd" type="button">Add to my list</button><button id="hClear" type="button">Clear</button></div>
+      </div>
+      <div class="hd"><h2>My list</h2><span class="ct" id="hCount">0</span></div>
+      <div id="hList"></div>
+      <div class="empty" id="hEmpty">Nothing here yet. Add an item above to compare its offline and online price.</div>
+    </div>
+
+    <div class="hsec hidden" id="h-decoder">
+      <div class="card">
+        <div class="lbl">Is the offer really a deal?</div>
+        <label>Kind of offer<select id="hKind"><option value="mrp">% off the MRP / “was” price</option><option value="free">Buy some, get some free</option><option value="combo">Combo or bulk pack</option></select></label>
+        <div data-dk2="mrp">
+          <div class="row"><label>MRP / “was” price<input type="text" inputmode="decimal" data-f="mrp" autocomplete="off"></label><label>Price now<input type="text" inputmode="decimal" data-f="now" autocomplete="off"></label></div>
+          <div class="row"><label>Discount the shop says %<input type="text" inputmode="decimal" data-f="claim" placeholder="optional" autocomplete="off"></label><label>Price in other shops<input type="text" inputmode="decimal" data-f="other" placeholder="optional" autocomplete="off"></label></div>
+        </div>
+        <div class="hidden" data-dk2="free">
+          <label>Price of one<input type="text" inputmode="decimal" data-f="price" autocomplete="off"></label>
+          <div class="row"><label>You buy<input type="text" inputmode="numeric" data-f="buy" placeholder="e.g. 2" autocomplete="off"></label><label>You get free<input type="text" inputmode="numeric" data-f="free" placeholder="e.g. 1" autocomplete="off"></label></div>
+        </div>
+        <div class="hidden" data-dk2="combo">
+          <label>Combo price<input type="text" inputmode="decimal" data-f="combo" autocomplete="off"></label>
+          <label>Prices of the items bought separately<input type="text" data-f="parts" placeholder="120 + 80 + 60" autocomplete="off"></label>
+        </div>
+      </div>
+      <div class="verdict neutral" id="hDecode"></div>
+    </div>
+
+    <div class="hsec hidden" id="h-unit">
+      <div class="card"><div class="lbl">Which pack is cheaper per kg, litre or piece?</div>
+        <div id="hUnits"></div>
+        <div class="row" style="margin-top:9px"><button id="hUAdd" type="button">Add a pack</button><button id="hUReset" type="button">Clear</button></div></div>
+      <div class="verdict neutral" id="hUnitOut"></div>
+    </div>
+
+    <div class="hsec hidden" id="h-budget">
+      <div class="card"><div class="lbl">Plan a budget</div>
+        <label>My budget<input type="text" inputmode="decimal" id="hBudget" autocomplete="off"></label>
+        <label class="hcheck"><input type="checkbox" id="hUseList"><span id="hUseTxt">Count the best prices from my price comparison list</span></label>
+        <div id="hLines"></div>
+        <div class="row"><label>Other spending<input type="text" id="hLineName" maxlength="80" placeholder="e.g. Bus fare" autocomplete="off"></label><label>Amount<input type="text" inputmode="decimal" id="hLineAmt" autocomplete="off"></label></div>
+        <button class="mini" id="hLineAdd" type="button" style="margin-top:8px">Add spending</button></div>
+      <div class="card" id="hBudOut"></div>
+    </div>
+
+    <div class="hsec hidden" id="h-currency">
+      <div class="card"><div class="lbl">Currency converter</div>
+        <label>Amount<input type="text" inputmode="decimal" id="cAmt" autocomplete="off"></label>
+        <label>From<select id="cFrom"></select></label>
+        <label>To<select id="cTo"></select></label>
+        <div class="row" style="margin-top:9px"><button id="cSwap" type="button">Swap</button><button id="cUpdate" type="button">Update rates</button></div></div>
+      <div class="verdict neutral" id="cOut" aria-live="polite"></div>
+      <p class="fine" id="cSrc"></p>
+      <button class="mini hidden" id="cAllow" type="button">Allow access to the rate services and try again</button>
+    </div>
+
+    <div class="hsec hidden" id="h-rules">
+      <div class="card hrules"><div class="lbl">Smart shopping rules</div>
+        <p><b>Compare before you buy.</b> Look at the final price in a shop and online: price, minus discount, plus delivery.</p>
+        <p><b>Check the unit price.</b> Compare the price per 100 g, kg, litre or piece, not the price of the pack.</p>
+        <p><b>Don’t fall for fake discounts.</b> “MRP slashing” shows a high MRP so that a normal price looks cheap. Compare with what other shops ask.</p>
+        <p><b>Buy bulk and combos only if you’ll use them.</b> Check the shelf life and leave out items you don’t need.</p>
+        <p><b>Know the season.</b> Many products are cheaper in festival and end-of-season sales. If you can wait, compare the price over time.</p>
+        <p><b>Check quality.</b> Look for quality certifications, read the reviews as well as the star rating, and check the return policy.</p>
+        <p><b>Set a budget first.</b> An eye-catching display or a big % off is not a reason to buy.</p></div>
+      <div class="card hrules"><div class="lbl">Words to know</div>
+        <p><b>MRP</b> maximum retail price: the highest price printed on the pack.</p>
+        <p><b>Discount</b> the part taken off the price. Final price = original price × (1 − discount).</p>
+        <p><b>Unit price</b> the price of one kg, litre or piece.</p>
+        <p><b>Bulk offer</b> a lower price for buying a larger quantity.</p>
+        <p><b>Combo deal</b> several items sold together at one price.</p>
+        <p><b>Delivery charge</b> what you pay to have it brought to you.</p>
+        <p><b>Rating</b> the average number of stars buyers gave.</p>
+        <p><b>Reviews</b> what buyers wrote about it.</p>
+        <p><b>Return policy</b> how long, and how, you can give it back.</p></div>
+    </div>
+    <p class="fine">Worked out on this device from what you type, and kept only here. The only download is the table of currency rates, when you open the converter.</p>
+      <div class="card"><h3>Capture a product page</h3><button class="mini" id="conCapture" type="button">Capture active page</button><label class="toggle"><input id="conAuto" type="checkbox"><span>Auto-save product pages I visit. Firefox will ask for site access.</span></label><p id="conCaptureState" class="fine"></p><div id="conSaved"></div></div>
+    <div class="card"><h3>Order tracking</h3><button class="mini" id="orderSave" type="button">Save active order page</button><p id="orderState" class="fine"></p><div id="orderList"></div></div></section>
+
+  </main>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="retailers.js"></script>
+<script src="detectors.js"></script>
+<script src="analysis.js"></script>
+<script src="site-core.js"></script>
+<script src="sidebar.js"></script>
+<script src="sitecheck.js"></script>
+<script src="helper.js"></script>
+<script src="convenience.js"></script>
+</body>
+</html>
+
+
