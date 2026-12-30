@@ -1,8 +1,10 @@
+https://github.com/user-attachments/assets/e27e0c7f-e221-4396-9115-b6d520ba7a88
+
 ## Install (desktop Firefox 128+)
 
 1. `about:debugging#/runtime/this-firefox`
 2. Remove any older Cameo Cart.
-3. **Load Temporary Add-on…** → pick `manifest.json` in this folder (or the zip).
+3. **Load Temporary Add-on…** → pick `manifest.json` in this folder (if you used **Code → Download ZIP**, extract it first).
 4. Toolbar icon → sidebar opens on Research.
 5. Type a product → **Plan it** → **Approve & open**. Firefox asks once, for access to all
    websites (the shops a web search will find aren't known beforehand). Tabs then open in the same
